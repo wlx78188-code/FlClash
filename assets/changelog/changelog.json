@@ -6,7 +6,23 @@
       "tag": "v0.8.96",
       "date": "2026-08-16",
       "prerelease": false,
-      "groups": []
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "88e9ef8",
+              "scope": "changelog",
+              "text": {
+                "en": "Release notes are now readable inside the app",
+                "zh-CN": "应用内可直接查看更新日志",
+                "ja": "アプリ内で更新履歴を確認できるようになりました",
+                "ru": "Журнал изменений теперь доступен в приложении"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

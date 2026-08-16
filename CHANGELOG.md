@@ -2,7 +2,9 @@
 
 ## v0.8.96 (2026-08-16)
 
-Internal improvements only.
+**Features**
+
+- **changelog** Release notes are now readable inside the app (88e9ef8)
 
 <!-- changelog:frozen -->
 <!-- Entries below predate the structured pipeline. Their wording is kept as written; only the heading and list style were normalized. -->
