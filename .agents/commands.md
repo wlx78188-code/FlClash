@@ -142,6 +142,40 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradl
 Always-on VPN entry, system VPN revoke, actual permission UI, and rapid device start/stop still require Android device or
 emulator validation; Kotlin compilation cannot prove those system callbacks.
 
+## Changelog And Release
+
+The changelog is derived from Conventional Commits by `tool/changelog.dart` and written to two committed files:
+`CHANGELOG.md` for readers and `assets/changelog/changelog.json` for the in-app changelog view. See
+`.agents/rules.md` for the `Changelog:` trailers that decide the wording.
+
+```bash
+dart run tool/changelog.dart verify                  # what CI checks
+dart run tool/changelog.dart release --version 0.8.96
+dart run tool/changelog.dart build --unreleased      # asset only, includes untagged work
+dart run tool/changelog.dart render release --out release.md
+dart run tool/changelog.dart render telegram --out telegram.md
+```
+
+Releasing a stable version, in order:
+
+```bash
+tool/bump_version.sh all
+dart run tool/changelog.dart release --version 0.8.96
+git commit -am "chore(release): v0.8.96"
+git tag v0.8.96 && git push --follow-tags
+```
+
+The release commit comes before the tag on purpose: the changelog asset has to be in the tree when Flutter packages the
+app, and the generated wording is reviewable in the diff before it ships. CI never writes back to the repository; it
+only runs `verify`. Wording in `changelog.json` may be edited by hand as long as no derivable entry disappears and every
+entry still points at a commit inside that version's range.
+
+Entries at or below `v0.8.95` are frozen: they predate the pipeline, live under the `<!-- changelog:frozen -->` marker
+in `CHANGELOG.md`, and are never regenerated.
+
+Prerelease tags (`v0.8.96-pre.N`) skip the release commit. CI refreshes the asset with `build --unreleased` before
+packaging so a prerelease build still shows its own notes.
+
 ## Verify
 
 The tag-triggered release workflow runs these root-package checks in order:
@@ -149,7 +183,9 @@ The tag-triggered release workflow runs these root-package checks in order:
 ```bash
 flutter pub get
 flutter analyze --no-fatal-infos
+dart run tool/changelog.dart verify
 flutter test --reporter expanded
+bash tool/check_commit_msg_test.sh
 ```
 
 Run `flutter analyze` locally before committing when practical.

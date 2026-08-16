@@ -550,5 +550,14 @@
   "geoSkipped": "Для {name} уже установлена последняя версия",
   "geoUpdated": "{name} обновлено",
   "secondsCount": "{count} секунд",
-  "entriesCount": "{count} записей"
+  "entriesCount": "{count} записей",
+  "changelog": "Журнал изменений",
+  "whatsNew": "Что нового",
+  "changelogBreaking": "Важные изменения",
+  "changelogFeatures": "Новые функции",
+  "changelogFixes": "Исправления",
+  "changelogPerformance": "Производительность",
+  "changelogReverts": "Откаты",
+  "changelogEmptyVersion": "Только внутренние улучшения",
+  "changelogEmpty": "Журнал изменений пока пуст"
 }

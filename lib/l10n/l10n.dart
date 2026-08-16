@@ -4508,6 +4508,86 @@ class AppLocalizations {
       args: [count],
     );
   }
+
+  /// `Changelog`
+  String get changelog {
+    return Intl.message('Changelog', name: 'changelog', desc: '', args: []);
+  }
+
+  /// `What's new`
+  String get whatsNew {
+    return Intl.message('What\'s new', name: 'whatsNew', desc: '', args: []);
+  }
+
+  /// `Breaking changes`
+  String get changelogBreaking {
+    return Intl.message(
+      'Breaking changes',
+      name: 'changelogBreaking',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New features`
+  String get changelogFeatures {
+    return Intl.message(
+      'New features',
+      name: 'changelogFeatures',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bug fixes`
+  String get changelogFixes {
+    return Intl.message(
+      'Bug fixes',
+      name: 'changelogFixes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Performance`
+  String get changelogPerformance {
+    return Intl.message(
+      'Performance',
+      name: 'changelogPerformance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reverts`
+  String get changelogReverts {
+    return Intl.message(
+      'Reverts',
+      name: 'changelogReverts',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Internal improvements only`
+  String get changelogEmptyVersion {
+    return Intl.message(
+      'Internal improvements only',
+      name: 'changelogEmptyVersion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No changelog yet`
+  String get changelogEmpty {
+    return Intl.message(
+      'No changelog yet',
+      name: 'changelogEmpty',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

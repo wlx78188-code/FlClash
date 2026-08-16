@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/changelog.dart';
 import 'package:fl_clash/widgets/list.dart';
 import 'package:fl_clash/widgets/scaffold.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,10 @@ class AboutView extends ConsumerWidget {
           onTap: () {
             _checkUpdate(context, ref);
           },
+        ),
+        ListItem.open(
+          title: Text(appLocalizations.changelog),
+          widget: const ChangelogView(),
         ),
         ListItem(
           title: const Text('Telegram'),

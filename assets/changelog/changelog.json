@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "versions": [
+    {
+      "version": "0.8.96",
+      "tag": "v0.8.96",
+      "date": "2026-08-16",
+      "prerelease": false,
+      "groups": []
+    }
+  ]
+}

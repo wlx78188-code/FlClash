@@ -195,6 +195,27 @@ void main() {
       final result = parseReleaseBody(body);
       expect(result, ['Item 1', 'Item 2']);
     });
+
+    test('stops at the changelog markers', () {
+      const body =
+          '$releaseNotesBeginMarker\n'
+          '### Features\n'
+          '- Item 1\n'
+          '$releaseNotesEndMarker\n'
+          '<a href="FlClash-0.8.96-android-arm64-v8a.apk">APK</a>\n'
+          '- Not part of the notes\n';
+
+      expect(parseReleaseBody(body), ['Item 1']);
+    });
+
+    test('ignores inline dashes in the download template', () {
+      const body =
+          '- Item 1\n'
+          '<img src="https://img.shields.io/badge/APK-ARMv8-168039.svg">\n'
+          '<td>Windows</td>\n';
+
+      expect(parseReleaseBody(body), ['Item 1']);
+    });
   });
 
   group('fastHash', () {

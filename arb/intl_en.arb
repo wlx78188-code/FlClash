@@ -550,5 +550,14 @@
   "geoSkipped": "{name} is already up to date",
   "geoUpdated": "{name} updated",
   "secondsCount": "{count} seconds",
-  "entriesCount": "{count} entries"
+  "entriesCount": "{count} entries",
+  "changelog": "Changelog",
+  "whatsNew": "What's new",
+  "changelogBreaking": "Breaking changes",
+  "changelogFeatures": "New features",
+  "changelogFixes": "Bug fixes",
+  "changelogPerformance": "Performance",
+  "changelogReverts": "Reverts",
+  "changelogEmptyVersion": "Internal improvements only",
+  "changelogEmpty": "No changelog yet"
 }

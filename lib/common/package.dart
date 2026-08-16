@@ -39,13 +39,29 @@ int compareVersions(String version1, String version2) {
   return build1.compareTo(build2);
 }
 
+const releaseNotesBeginMarker = '<!-- flclash:changelog:begin -->';
+const releaseNotesEndMarker = '<!-- flclash:changelog:end -->';
+
+/// Pulls the bullet list out of a GitHub release body.
+///
+/// The body ends with the download table from `.github/release_template.md`,
+/// so parsing stops at the markers `tool/changelog.dart render release` writes.
+/// Releases published before those markers existed fall back to scanning the
+/// whole body, where the line anchor keeps the table's markup out.
 List<String> parseReleaseBody(String? body) {
   if (body == null) return [];
-  const pattern = r'- \s*(.*)';
-  final regex = RegExp(pattern);
+  final regex = RegExp(r'^[ \t]*-[ \t]+(.*)$', multiLine: true);
   return regex
-      .allMatches(body)
-      .map((match) => match.group(1) ?? '')
+      .allMatches(scopeReleaseNotes(body))
+      .map((match) => match.group(1)?.trim() ?? '')
       .where((item) => item.isNotEmpty)
       .toList();
+}
+
+String scopeReleaseNotes(String body) {
+  final begin = body.indexOf(releaseNotesBeginMarker);
+  if (begin < 0) return body;
+  final start = begin + releaseNotesBeginMarker.length;
+  final end = body.indexOf(releaseNotesEndMarker, start);
+  return end < 0 ? body.substring(start) : body.substring(start, end);
 }

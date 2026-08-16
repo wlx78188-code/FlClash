@@ -14,6 +14,7 @@ class TestApp extends StatelessWidget {
   final bool wrapInProviderScope;
   final List<Override> overrides;
   final Widget Function(Widget child) homeBuilder;
+  final Locale? locale;
 
   const TestApp({
     super.key,
@@ -23,6 +24,7 @@ class TestApp extends StatelessWidget {
     this.wrapInProviderScope = false,
     this.overrides = const [],
     this.homeBuilder = _identity,
+    this.locale,
   });
 
   static Widget _identity(Widget child) => child;
@@ -31,6 +33,7 @@ class TestApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = MaterialApp(
       navigatorKey: includeNavigatorKey ? globalState.navigatorKey : null,
+      locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

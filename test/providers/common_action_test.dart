@@ -5,12 +5,17 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/changelog.dart';
 import 'package:fl_clash/providers/core.dart';
+import 'package:fl_clash/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod/riverpod.dart';
 
 class MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+
+const runningVersion = '0.8.96';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +24,12 @@ void main() {
 
   setUpAll(() {
     core = MockCoreHandlerInterface();
+    globalState.packageInfo = PackageInfo(
+      appName: 'FlClash',
+      packageName: 'com.follow.clash',
+      version: runningVersion,
+      buildNumber: '1',
+    );
   });
 
   setUp(() => reset(core));
@@ -27,6 +38,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        changelogSourceProvider.overrideWith(
+          (ref) async => '{"schemaVersion": 1, "versions": []}',
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -127,8 +141,48 @@ void main() {
 
       await expectLater(
         container.read(commonActionProvider.notifier).autoCheckUpdate(),
-        completes,
+        completion(isFalse),
       );
+    });
+  });
+
+  group('CommonAction.showWhatsNew', () {
+    String lastSeenOf(ProviderContainer container) =>
+        container.read(appSettingProvider).lastSeenChangelogVersion;
+
+    void setLastSeen(ProviderContainer container, String version) {
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(lastSeenChangelogVersion: version));
+    }
+
+    test(
+      'records the running version on a fresh install without asking',
+      () async {
+        final container = buildContainer();
+
+        await container.read(commonActionProvider.notifier).showWhatsNew();
+
+        expect(lastSeenOf(container), runningVersion);
+      },
+    );
+
+    test('marks the version seen after an in place update', () async {
+      final container = buildContainer();
+      setLastSeen(container, '0.8.95');
+
+      await container.read(commonActionProvider.notifier).showWhatsNew();
+
+      expect(lastSeenOf(container), runningVersion);
+    });
+
+    test('leaves a newer stored version alone', () async {
+      final container = buildContainer();
+      setLastSeen(container, '0.9.9');
+
+      await container.read(commonActionProvider.notifier).showWhatsNew();
+
+      expect(lastSeenOf(container), '0.9.9');
     });
   });
 }
