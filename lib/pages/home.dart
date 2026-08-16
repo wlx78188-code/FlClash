@@ -38,21 +38,23 @@ class HomePage extends ConsumerWidget {
               final isMobile = state.viewMode == ViewMode.mobile;
               final navigationItems = state.navigationItems;
               final currentIndex = state.currentIndex;
-              final bottomNavigationBar = NavigationBarTheme(
-                data: _NavigationBarDefaultsM3(context),
-                child: NavigationBar(
-                  destinations: navigationItems
-                      .map(
-                        (e) => NavigationDestination(
-                          icon: e.icon,
-                          label: Intl.message(e.label.name),
-                        ),
-                      )
-                      .toList(),
-                  onDestinationSelected: (index) {
-                    _handleToPage(navigationItems[index].label);
-                  },
-                  selectedIndex: currentIndex,
+              final bottomNavigationBar = GlassmorphismNavigationBar(
+                child: NavigationBarTheme(
+                  data: _NavigationBarDefaultsM3(context),
+                  child: NavigationBar(
+                    destinations: navigationItems
+                        .map(
+                          (e) => NavigationDestination(
+                            icon: e.icon,
+                            label: Intl.message(e.label.name),
+                          ),
+                        )
+                        .toList(),
+                    onDestinationSelected: (index) {
+                      _handleToPage(navigationItems[index].label);
+                    },
+                    selectedIndex: currentIndex,
+                  ),
                 ),
               );
               return Column(
@@ -73,14 +75,7 @@ class HomePage extends ConsumerWidget {
                   ),
                   AnimatedVisibility.bottomNavigation(
                     visible: isMobile,
-                    child: MediaQuery.removePadding(
-                      removeTop: true,
-                      removeBottom: false,
-                      removeLeft: true,
-                      removeRight: true,
-                      context: context,
-                      child: bottomNavigationBar,
-                    ),
+                    child: bottomNavigationBar,
                   ),
                 ],
               );
@@ -254,13 +249,16 @@ class _NavigationBarDefaultsM3 extends NavigationBarThemeData {
   late final TextTheme _textTheme = Theme.of(context).textTheme;
 
   @override
-  Color? get backgroundColor => _colors.surfaceContainer;
+  Color? get backgroundColor => Colors.transparent;
 
   @override
   Color? get shadowColor => Colors.transparent;
 
   @override
   Color? get surfaceTintColor => Colors.transparent;
+
+  @override
+  double? get elevation => 0.0;
 
   @override
   WidgetStateProperty<IconThemeData?>? get iconTheme {

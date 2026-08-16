@@ -15,6 +15,7 @@ export 'effect.dart';
 export 'fade_box.dart';
 export 'float_layout.dart';
 export 'focus.dart';
+export 'glassmorphism_navigation_bar.dart';
 export 'grid.dart';
 export 'icon.dart';
 export 'inherited.dart';
