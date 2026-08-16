@@ -93,18 +93,6 @@ extension ProfileRuleLinkExt on ProfileRuleLink {
   }
 }
 
-// @freezed
-// abstract class Overwrite with _$Overwrite {
-//   const factory Overwrite({
-//     @Default(OverwriteType.standard) OverwriteType type,
-//     @Default(StandardOverwrite()) StandardOverwrite standardOverwrite,
-//     @Default(ScriptOverwrite()) ScriptOverwrite scriptOverwrite,
-//   }) = _Overwrite;
-//
-//   factory Overwrite.fromJson(Map<String, Object?> json) =>
-//       _$OverwriteFromJson(json);
-// }
-
 @freezed
 abstract class StandardOverwrite with _$StandardOverwrite {
   const factory StandardOverwrite({
@@ -138,9 +126,12 @@ extension ProfilesExt on List<Profile> {
         ) !=
         -1;
     if (hasDup) {
-      return _getLabel(utils.getOverwriteLabel(realLabel), id);
+      return _getLabel(getOverwriteLabel(realLabel), id);
     } else {
-      return label;
+      // `realLabel`, not `label`: the id fallback and the trimming that the
+      // duplicate check above already relies on have to reach the stored value
+      // too, otherwise an unnamed profile keeps an empty label forever.
+      return realLabel;
     }
   }
 
@@ -178,19 +169,6 @@ extension ProfileExtension on Profile {
       return file.create(recursive: true);
     }
     return file;
-    // final oldPath = await appPath.getProfilePath(id);
-    // final newPath = await appPath.getProfilePath(fileName);
-    // final oldFile = oldPath == newPath ? null : File(oldPath);
-    // final oldIsExists = await oldFile?.exists() ?? false;
-    // if (oldIsExists) {
-    //   return await oldFile!.rename(newPath);
-    // }
-    // final file = File(newPath);
-    // final isExists = await file.exists();
-    // if (!isExists && autoCreate) {
-    //   return await file.create(recursive: true);
-    // }
-    // return file;
   }
 
   Future<File> get file async {
@@ -203,7 +181,7 @@ extension ProfileExtension on Profile {
     final userinfo = response.headers.value('subscription-userinfo');
     return copyWith(
       label: label.takeFirstValid([
-        utils.getFileNameForDisposition(disposition),
+        getFileNameForDisposition(disposition),
         id.toString(),
       ]),
       subscriptionInfo: SubscriptionInfo.formHString(userinfo),

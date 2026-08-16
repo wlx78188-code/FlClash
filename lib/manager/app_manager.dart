@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/window_manager.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -28,48 +27,39 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.listenManual(checkIpProvider, (prev, next) {
-      if (prev != next && next.a && next.c) {
+      if (prev != next && next.isInit && next.containsDetection) {
         ref.read(networkDetectionProvider.notifier).startCheck();
       }
     });
     ref.listenManual(configProvider, (prev, next) {
       if (prev != next) {
-        globalState.container
-            .read(storeActionProvider.notifier)
-            .savePreferencesDebounce();
+        ref.read(storeActionProvider.notifier).savePreferencesDebounce();
       }
     });
     ref.listenManual(needUpdateGroupsProvider, (prev, next) {
       if (prev != next) {
-        globalState.container
-            .read(proxiesActionProvider.notifier)
-            .updateGroupsDebounce();
+        ref.read(proxiesActionProvider.notifier).updateGroupsDebounce();
       }
     });
     ref.listenManual(suspendProvider, (prev, next) {
       final isStart = ref.read(isStartProvider);
       if (prev != next && isStart) {
         debouncer.call(FunctionTag.suspend, () async {
+          final core = ref.read(coreHandlerProvider);
           if (next == true) {
-            await coreController.stopListener();
+            await core.stopListener();
           } else {
-            await coreController.startListener();
+            await core.startListener();
           }
           ref.read(checkIpNumProvider.notifier).add();
         });
       }
     });
-    if (system.isMacOS) {
-      ref.listenManual(autoSetSystemDnsStateProvider, (prev, next) async {
-        if (prev == next) {
-          return;
-        }
-        if (next.a == true && next.b == true) {
-          macOS?.updateDns(false);
-        } else {
-          macOS?.updateDns(true);
-        }
-      });
+    final systemDns = systemDnsCoordinator;
+    if (systemDns != null) {
+      ref.listenManual(shouldPatchSystemDnsProvider, (prev, next) {
+        unawaited(systemDns.sync(next));
+      }, fireImmediately: true);
     }
   }
 
@@ -83,10 +73,12 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     commonPrint.log('$state');
     if (state == AppLifecycleState.resumed) {
-      permissions.check();
+      permissions.check(ref.read);
       render?.resume();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ref = globalState.container;
+        if (!mounted) {
+          return;
+        }
         ref.read(setupActionProvider.notifier).tryCheckIp();
       });
     }
@@ -94,7 +86,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
 
   @override
   void didChangePlatformBrightness() {
-    globalState.container.read(themeActionProvider.notifier).updateBrightness();
+    ref.read(themeActionProvider.notifier).updateBrightness();
   }
 
   @override
@@ -140,36 +132,11 @@ class AppSidebarContainer extends ConsumerWidget {
 
   const AppSidebarContainer({super.key, required this.child});
 
-  // Widget _buildLoading() {
-  //   return Consumer(
-  //     builder: (_, ref, _) {
-  //       final loading = ref.watch(loadingProvider);
-  //       final isMobileView = ref.watch(isMobileViewProvider);
-  //       return loading && !isMobileView
-  //           ? RotatedBox(
-  //               quarterTurns: 1,
-  //               child: const LinearProgressIndicator(),
-  //             )
-  //           : Container();
-  //     },
-  //   );
-  // }
-
   Widget _buildBackground({
     required BuildContext context,
     required Widget child,
   }) {
     return Material(color: context.colorScheme.surfaceContainer, child: child);
-    // if (!system.isMacOS) {
-    //   return Material(
-    //     color: context.colorScheme.surfaceContainer,
-    //     child: child,
-    //   );
-    // }
-    // return child;
-    // return TransparentMacOSSidebar(
-    //   child: Material(color: Colors.transparent, child: child),
-    // );
   }
 
   void _updateSideBarWidth(WidgetRef ref, double contentWidth) {
@@ -180,14 +147,12 @@ class AppSidebarContainer extends ConsumerWidget {
     });
   }
 
-  void _handleToPage(PageLabel pageLabel) {
+  void _handleToPage(WidgetRef ref, PageLabel pageLabel) {
     final focusNode = FocusManager.instance.primaryFocus;
     final preserveNavigationFocus =
         focusNode?.context?.findAncestorWidgetOfExactType<NavigationRail>() !=
         null;
-    globalState.container
-        .read(currentPageLabelProvider.notifier)
-        .toPage(pageLabel);
+    ref.read(currentPageLabelProvider.notifier).toPage(pageLabel);
     if (!preserveNavigationFocus || focusNode == null) {
       return;
     }
@@ -255,7 +220,10 @@ class AppSidebarContainer extends ConsumerWidget {
                                     )
                                     .toList(),
                                 onDestinationSelected: (index) {
-                                  _handleToPage(navigationItems[index].label);
+                                  _handleToPage(
+                                    ref,
+                                    navigationItems[index].label,
+                                  );
                                 },
                                 extended: false,
                                 selectedIndex: currentIndex,

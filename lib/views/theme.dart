@@ -6,7 +6,6 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,7 +168,7 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
   }
 
   Future<void> _handleReset() async {
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       message: TextSpan(text: context.appLocalizations.resetTip),
     );
     if (res != true) {
@@ -189,7 +188,7 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
     if (_removablePrimaryColor == null) {
       return;
     }
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       message: TextSpan(
         text: appLocalizations.deleteTip(appLocalizations.colorSchemes),
       ),
@@ -220,7 +219,7 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
 
   Future<void> _handleAdd() async {
     final appLocalizations = context.appLocalizations;
-    final res = await globalState.showCommonDialog<int>(
+    final res = await dialogs.showCommonDialog<int>(
       child: const _PaletteDialog(),
     );
     if (res == null) {
@@ -246,7 +245,7 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
     final schemeVariant = ref.read(
       themeSettingProvider.select((state) => state.schemeVariant),
     );
-    final value = await globalState.showCommonDialog<DynamicSchemeVariant>(
+    final value = await dialogs.showCommonDialog<DynamicSchemeVariant>(
       child: OptionsDialog<DynamicSchemeVariant>(
         title: context.appLocalizations.colorSchemes,
         options: DynamicSchemeVariant.values,
@@ -265,13 +264,14 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final vm4 = ref.watch(
+    final themeColors = ref.watch(
       themeSettingProvider.select(
-        (state) => VM4(
-          state.primaryColor,
-          state.primaryColors,
-          state.schemeVariant,
-          state.primaryColor == defaultPrimaryColor &&
+        (state) => ThemeColorsSelectorState(
+          primaryColor: state.primaryColor,
+          primaryColors: state.primaryColors,
+          schemeVariant: state.schemeVariant,
+          isDefault:
+              state.primaryColor == defaultPrimaryColor &&
               intListEquality.equals(
                 state.primaryColors,
                 defaultPrimaryColors,
@@ -280,10 +280,10 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
         ),
       ),
     );
-    final primaryColor = vm4.a;
-    final primaryColors = [null, ...vm4.b];
-    final schemeVariant = vm4.c;
-    final isEquals = vm4.d;
+    final primaryColor = themeColors.primaryColor;
+    final primaryColors = [null, ...themeColors.primaryColors];
+    final schemeVariant = themeColors.schemeVariant;
+    final isEquals = themeColors.isDefault;
 
     return SliverToBoxAdapter(
       child: CommonPopScope(

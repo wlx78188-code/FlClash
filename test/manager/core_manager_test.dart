@@ -4,6 +4,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/core_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,15 +18,18 @@ void main() {
   ) async {
     final coreInterface = _MockCoreHandlerInterface();
     when(() => coreInterface.stopLog()).thenAnswer((_) {});
-    final controller = CoreController.test(coreInterface);
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        coreHandlerProvider.overrideWithValue(
+          CoreController.scoped(coreInterface),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: CoreManager(controller: controller, child: const SizedBox()),
-        ),
+        child: const MaterialApp(home: CoreManager(child: SizedBox())),
       ),
     );
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;

@@ -4,7 +4,6 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/clash_config.dart';
-import 'package:fl_clash/models/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/material.dart';
@@ -34,30 +33,30 @@ class RuleItem extends StatelessWidget {
     this.hasMatch = false,
   });
 
-  VM2<bool, Color?> _checkInvalid(BuildContext context) {
+  ({bool invalid, Color? color}) _checkInvalid(BuildContext context) {
     if (rule.ruleAction != RuleAction.SUB_RULE) {
       final ruleTarget = rule.ruleTarget ?? '';
       if (ruleTarget.toUpperCase() == 'DIRECT') {
-        return VM2(
-          false,
-          Colors.green.harmonizeWith(context.colorScheme.primary),
+        return (
+          invalid: false,
+          color: Colors.green.harmonizeWith(context.colorScheme.primary),
         );
       } else if (ruleTarget.toUpperCase() == 'REJECT') {
-        return VM2(
-          false,
-          Colors.orange.harmonizeWith(context.colorScheme.primary),
+        return (
+          invalid: false,
+          color: Colors.orange.harmonizeWith(context.colorScheme.primary),
         );
       } else if (hasMatch && ruleTarget.toUpperCase() == 'MATCH') {
-        return VM2(false, context.colorScheme.tertiary);
+        return (invalid: false, color: context.colorScheme.tertiary);
       }
     }
     bool invalid = true;
     if (checkInvalidHandler != null) {
       invalid = checkInvalidHandler!(rule);
     }
-    return VM2(
-      invalid,
-      invalid ? context.colorScheme.error : context.colorScheme.tertiary,
+    return (
+      invalid: invalid,
+      color: invalid ? context.colorScheme.error : context.colorScheme.tertiary,
     );
   }
 
@@ -65,7 +64,7 @@ class RuleItem extends StatelessWidget {
     return CommonMinIconButtonTheme(
       child: IconButton(
         onPressed: () {
-          globalState.showMessage(
+          dialogs.showMessage(
             message: TextSpan(
               text: rule.targetErrorTip(
                 context.appLocalizations.invalidSubRule(rule.subRule ?? ''),
@@ -81,8 +80,8 @@ class RuleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm2 = _checkInvalid(context);
-    final invalid = vm2.a;
+    final checkResult = _checkInvalid(context);
+    final invalid = checkResult.invalid;
     return SelectedDecorationListItem(
       minVerticalPadding: 0,
       isSelected: isSelected,
@@ -146,7 +145,7 @@ class RuleItem extends StatelessWidget {
                   Text(
                     rule.realTarget!,
                     style: context.textTheme.bodyMedium?.toJetBrainsMono
-                        .copyWith(color: vm2.b),
+                        .copyWith(color: checkResult.color),
                   ),
               ],
             ),
@@ -293,7 +292,7 @@ class _AddOrEditRuleDialogState extends State<AddOrEditRuleDialog> {
                   FilledButton.tonal(
                     onPressed: () async {
                       _ruleAction =
-                          await globalState.showCommonDialog<RuleAction>(
+                          await dialogs.showCommonDialog<RuleAction>(
                             filter: false,
                             child: OptionsDialog<RuleAction>(
                               title: appLocalizations.ruleName,

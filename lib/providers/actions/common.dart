@@ -2,6 +2,8 @@ part of '../action.dart';
 
 @Riverpod(keepAlive: true)
 class CommonAction extends _$CommonAction {
+  CoreController get _core => ref.read(coreHandlerProvider);
+
   @override
   void build() {}
 
@@ -32,9 +34,9 @@ class CommonAction extends _$CommonAction {
       appSettingProvider.select((state) => state.onlyStatisticsProxy),
     );
     try {
-      final traffic = await coreController.getTraffic(onlyStatisticsProxy);
+      final traffic = await _core.getTraffic(onlyStatisticsProxy);
       ref.read(trafficsProvider.notifier).addTraffic(traffic);
-      ref.read(totalTrafficProvider.notifier).value = await coreController
+      ref.read(totalTrafficProvider.notifier).value = await _core
           .getTotalTraffic(onlyStatisticsProxy);
     } catch (error) {
       commonPrint.log(
@@ -57,10 +59,10 @@ class CommonAction extends _$CommonAction {
     if (data != null) {
       final tagName = data['tag_name'];
       final body = data['body'];
-      final submits = utils.parseReleaseBody(body);
+      final submits = parseReleaseBody(body);
       final context = globalState.navigatorKey.currentContext!;
       final textTheme = context.textTheme;
-      final res = await globalState.showMessage(
+      final res = await dialogs.showMessage(
         title: currentAppLocalizations.discoverNewVersion,
         message: TextSpan(
           text: '$tagName \n',
@@ -82,7 +84,7 @@ class CommonAction extends _$CommonAction {
             .update((state) => state.copyWith(autoCheckUpdate: false));
       }
     } else if (isUser) {
-      globalState.showMessage(
+      dialogs.showMessage(
         title: currentAppLocalizations.checkUpdate,
         message: TextSpan(text: currentAppLocalizations.checkUpdateError),
       );

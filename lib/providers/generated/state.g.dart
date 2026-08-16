@@ -228,7 +228,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'b4a316e7f67927d6903af702d2b4e542c11c11c8';
+String _$proxyStateHash() => r'76a71ab5da07dca9aeb351282c5c03ab222d0760';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
@@ -269,7 +269,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'b03770ae2eb7fe1a73372f1128af3b38fdebb818';
+String _$trayStateHash() => r'235266f54cc130e924ee457216e1730f5a0e668a';
 
 @ProviderFor(trayTitleState)
 final trayTitleStateProvider = TrayTitleStateProvider._();
@@ -736,11 +736,11 @@ final proxiesTabControllerStateProvider = ProxiesTabControllerStateProvider._();
 final class ProxiesTabControllerStateProvider
     extends
         $FunctionalProvider<
-          VM2<List<String>, String?>,
-          VM2<List<String>, String?>,
-          VM2<List<String>, String?>
+          ProxiesTabControllerState,
+          ProxiesTabControllerState,
+          ProxiesTabControllerState
         >
-    with $Provider<VM2<List<String>, String?>> {
+    with $Provider<ProxiesTabControllerState> {
   ProxiesTabControllerStateProvider._()
     : super(
         from: null,
@@ -757,26 +757,26 @@ final class ProxiesTabControllerStateProvider
 
   @$internal
   @override
-  $ProviderElement<VM2<List<String>, String?>> $createElement(
+  $ProviderElement<ProxiesTabControllerState> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  VM2<List<String>, String?> create(Ref ref) {
+  ProxiesTabControllerState create(Ref ref) {
     return proxiesTabControllerState(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(VM2<List<String>, String?> value) {
+  Override overrideWithValue(ProxiesTabControllerState value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<VM2<List<String>, String?>>(value),
+      providerOverride: $SyncValueProvider<ProxiesTabControllerState>(value),
     );
   }
 }
 
 String _$proxiesTabControllerStateHash() =>
-    r'd9c4eb6771262b2a989b053ce6ad94c307cf43fb';
+    r'548db61efef2c47c2694c855436276fcd3529956';
 
 @ProviderFor(proxyGroupSelectorState)
 final proxyGroupSelectorStateProvider = ProxyGroupSelectorStateFamily._();
@@ -960,7 +960,7 @@ final class MoreToolsSelectorStateProvider
 }
 
 String _$moreToolsSelectorStateHash() =>
-    r'8b72349ba6732a4bd1bfae4090f3a75e13e1b14b';
+    r'448e513866ba1a5f9acfdd09f18249c9ac892e71';
 
 @ProviderFor(isCurrentPage)
 final isCurrentPageProvider = IsCurrentPageFamily._();
@@ -1744,11 +1744,11 @@ final checkIpProvider = CheckIpProvider._();
 final class CheckIpProvider
     extends
         $FunctionalProvider<
-          VM3<bool, int, bool>,
-          VM3<bool, int, bool>,
-          VM3<bool, int, bool>
+          ({int checkIpNum, bool containsDetection, bool isInit}),
+          ({int checkIpNum, bool containsDetection, bool isInit}),
+          ({int checkIpNum, bool containsDetection, bool isInit})
         >
-    with $Provider<VM3<bool, int, bool>> {
+    with $Provider<({int checkIpNum, bool containsDetection, bool isInit})> {
   CheckIpProvider._()
     : super(
         from: null,
@@ -1765,25 +1765,99 @@ final class CheckIpProvider
 
   @$internal
   @override
-  $ProviderElement<VM3<bool, int, bool>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<({int checkIpNum, bool containsDetection, bool isInit})>
+  $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  VM3<bool, int, bool> create(Ref ref) {
+  ({int checkIpNum, bool containsDetection, bool isInit}) create(Ref ref) {
     return checkIp(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(VM3<bool, int, bool> value) {
+  Override overrideWithValue(
+    ({int checkIpNum, bool containsDetection, bool isInit}) value,
+  ) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<VM3<bool, int, bool>>(value),
+      providerOverride:
+          $SyncValueProvider<
+            ({int checkIpNum, bool containsDetection, bool isInit})
+          >(value),
     );
   }
 }
 
-String _$checkIpHash() => r'7d8be66f0e8164bcf20c32659da2a4bea9893596';
+String _$checkIpHash() => r'0e28032041d80297dcd12e8d659dbac741874073';
+
+@ProviderFor(DynamicColor)
+final dynamicColorProvider = DynamicColorProvider._();
+
+final class DynamicColorProvider
+    extends
+        $NotifierProvider<
+          DynamicColor,
+          ({Color accentColor, CorePalette? corePalette})
+        > {
+  DynamicColorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dynamicColorProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dynamicColorHash();
+
+  @$internal
+  @override
+  DynamicColor create() => DynamicColor();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(
+    ({Color accentColor, CorePalette? corePalette}) value,
+  ) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<({Color accentColor, CorePalette? corePalette})>(
+            value,
+          ),
+    );
+  }
+}
+
+String _$dynamicColorHash() => r'7ddf2c5a286d8faa4510df971ce5f59f483141b6';
+
+abstract class _$DynamicColor
+    extends $Notifier<({Color accentColor, CorePalette? corePalette})> {
+  ({Color accentColor, CorePalette? corePalette}) build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              ({Color accentColor, CorePalette? corePalette}),
+              ({Color accentColor, CorePalette? corePalette})
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                ({Color accentColor, CorePalette? corePalette}),
+                ({Color accentColor, CorePalette? corePalette})
+              >,
+              ({Color accentColor, CorePalette? corePalette}),
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(genColorScheme)
 final genColorSchemeProvider = GenColorSchemeFamily._();
@@ -1848,7 +1922,7 @@ final class GenColorSchemeProvider
   }
 }
 
-String _$genColorSchemeHash() => r'25f648db7c33ac00e7152f3d304da372a4de9fdd';
+String _$genColorSchemeHash() => r'3b12fbb59eac96f438b08080b85d69db916c95d9';
 
 final class GenColorSchemeFamily extends $Family
     with
@@ -1919,48 +1993,47 @@ final class CurrentBrightnessProvider
 
 String _$currentBrightnessHash() => r'ab56c47af4fcae773c8f9f81c91800c1e1890b70';
 
-@ProviderFor(autoSetSystemDnsState)
-final autoSetSystemDnsStateProvider = AutoSetSystemDnsStateProvider._();
+@ProviderFor(shouldPatchSystemDns)
+final shouldPatchSystemDnsProvider = ShouldPatchSystemDnsProvider._();
 
-final class AutoSetSystemDnsStateProvider
-    extends
-        $FunctionalProvider<VM2<bool, bool>, VM2<bool, bool>, VM2<bool, bool>>
-    with $Provider<VM2<bool, bool>> {
-  AutoSetSystemDnsStateProvider._()
+final class ShouldPatchSystemDnsProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  ShouldPatchSystemDnsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'autoSetSystemDnsStateProvider',
+        name: r'shouldPatchSystemDnsProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$autoSetSystemDnsStateHash();
+  String debugGetCreateSourceHash() => _$shouldPatchSystemDnsHash();
 
   @$internal
   @override
-  $ProviderElement<VM2<bool, bool>> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  VM2<bool, bool> create(Ref ref) {
-    return autoSetSystemDnsState(ref);
+  bool create(Ref ref) {
+    return shouldPatchSystemDns(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(VM2<bool, bool> value) {
+  Override overrideWithValue(bool value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<VM2<bool, bool>>(value),
+      providerOverride: $SyncValueProvider<bool>(value),
     );
   }
 }
 
-String _$autoSetSystemDnsStateHash() =>
-    r'60135ce263c5c31200006f4a9f342f8241a872cc';
+String _$shouldPatchSystemDnsHash() =>
+    r'73e86e60067acc55dd1cce0ea7f2d09899bbf119';
 
 @ProviderFor(needUpdateGroups)
 final needUpdateGroupsProvider = NeedUpdateGroupsProvider._();
@@ -1968,11 +2041,11 @@ final needUpdateGroupsProvider = NeedUpdateGroupsProvider._();
 final class NeedUpdateGroupsProvider
     extends
         $FunctionalProvider<
-          VM3<bool, int, ProxiesSortType>,
-          VM3<bool, int, ProxiesSortType>,
-          VM3<bool, int, ProxiesSortType>
+          ({bool isProxies, int sortNum, ProxiesSortType sortType}),
+          ({bool isProxies, int sortNum, ProxiesSortType sortType}),
+          ({bool isProxies, int sortNum, ProxiesSortType sortType})
         >
-    with $Provider<VM3<bool, int, ProxiesSortType>> {
+    with $Provider<({bool isProxies, int sortNum, ProxiesSortType sortType})> {
   NeedUpdateGroupsProvider._()
     : super(
         from: null,
@@ -1989,27 +2062,29 @@ final class NeedUpdateGroupsProvider
 
   @$internal
   @override
-  $ProviderElement<VM3<bool, int, ProxiesSortType>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<({bool isProxies, int sortNum, ProxiesSortType sortType})>
+  $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  VM3<bool, int, ProxiesSortType> create(Ref ref) {
+  ({bool isProxies, int sortNum, ProxiesSortType sortType}) create(Ref ref) {
     return needUpdateGroups(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(VM3<bool, int, ProxiesSortType> value) {
+  Override overrideWithValue(
+    ({bool isProxies, int sortNum, ProxiesSortType sortType}) value,
+  ) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<VM3<bool, int, ProxiesSortType>>(
-        value,
-      ),
+      providerOverride:
+          $SyncValueProvider<
+            ({bool isProxies, int sortNum, ProxiesSortType sortType})
+          >(value),
     );
   }
 }
 
-String _$needUpdateGroupsHash() => r'7913b7b74caf9f2c72fd32729d52b7c6ac9258e8';
+String _$needUpdateGroupsHash() => r'90b7cb35c96bda157cf436e32f251e58721ef757';
 
 @ProviderFor(sharedState)
 final sharedStateProvider = SharedStateProvider._();
@@ -2050,7 +2125,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'eeae9ab857cd6263f761290054774460f9e86069';
+String _$sharedStateHash() => r'd2938b816f42721fe21be23e07542f7ab649c748';
 
 @ProviderFor(overlayTopOffset)
 final overlayTopOffsetProvider = OverlayTopOffsetProvider._();
@@ -2302,7 +2377,7 @@ final class ClashConfigProvider
   }
 }
 
-String _$clashConfigHash() => r'f7da0ec3a29379f6192c1206d2cd7535b45fab5e';
+String _$clashConfigHash() => r'9cce2e682141f6d4588b2037f293611e78f80ff4';
 
 final class ClashConfigFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ClashConfig>, int> {
@@ -2386,7 +2461,7 @@ final class CustomOverwriteDateProvider
 }
 
 String _$customOverwriteDateHash() =>
-    r'3237646c0637278b5e56e93b16e48767ff85e12a';
+    r'52b7eb3ac298486467443cd941fe993f22086f27';
 
 final class CustomOverwriteDateFamily extends $Family
     with $FunctionalFamilyOverride<CustomOverwriteDate, int> {
@@ -2987,7 +3062,7 @@ final class ProxyGroupProviderProvider
 }
 
 String _$proxyGroupProviderHash() =>
-    r'732cd77edc19e86918e4760c235e36d889b8ba18';
+    r'26169a4a0ce5bbe3f0a51f7e79326ce29ec8c5bb';
 
 abstract class _$ProxyGroupProvider extends $Notifier<ProxyGroup> {
   ProxyGroup build();
@@ -3038,7 +3113,7 @@ final class RuleProviderProvider extends $NotifierProvider<RuleProvider, Rule> {
   }
 }
 
-String _$ruleProviderHash() => r'2b021386d8df3a1b30bf46100a72e4e57b3130ea';
+String _$ruleProviderHash() => r'e5917672a4a22745719f3b6b6726fb1135f6a19e';
 
 abstract class _$RuleProvider extends $Notifier<Rule> {
   Rule build();

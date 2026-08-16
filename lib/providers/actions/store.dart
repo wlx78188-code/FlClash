@@ -2,6 +2,8 @@ part of '../action.dart';
 
 @Riverpod(keepAlive: true)
 class StoreAction extends _$StoreAction {
+  CoreController get _core => ref.read(coreHandlerProvider);
+
   @override
   void build() {}
 
@@ -14,7 +16,10 @@ class StoreAction extends _$StoreAction {
         (state) async => (await state).map((item) => item.id),
       ),
     );
-    final pathsToDelete = await shakingProfileTask(VM2(profileIds, scriptIds));
+    final pathsToDelete = await shakingProfileTask((
+      profileIds: profileIds,
+      scriptIds: scriptIds,
+    ));
     await Future.wait(
       pathsToDelete.map((path) => File(path).safeDelete(recursive: true)),
     );
@@ -41,9 +46,7 @@ class StoreAction extends _$StoreAction {
         }
       }
     }
-    final clearResults = await Future.wait(
-      profileIds.map(coreController.clearEffect),
-    );
+    final clearResults = await Future.wait(profileIds.map(_core.clearEffect));
     for (final error in clearResults.where((error) => error.isNotEmpty)) {
       commonPrint.log(error, logLevel: LogLevel.warning);
     }

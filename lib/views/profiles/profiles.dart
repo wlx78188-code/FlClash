@@ -13,33 +13,20 @@ import 'add.dart';
 import 'edit.dart';
 import 'preview.dart';
 
-class ProfilesView extends StatefulWidget {
+class ProfilesView extends ConsumerStatefulWidget {
   const ProfilesView({super.key});
 
   @override
-  State<ProfilesView> createState() => _ProfilesViewState();
+  ConsumerState<ProfilesView> createState() => _ProfilesViewState();
 }
 
-class _ProfilesViewState extends State<ProfilesView> {
+class _ProfilesViewState extends ConsumerState<ProfilesView> {
   Function? applyConfigDebounce;
   bool _isUpdating = false;
-
-  // final GlobalKey _targetKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final context = _targetKey.currentContext;
-    //   if (context == null) {
-    //     return;
-    //   }
-    //   Scrollable.ensureVisible(
-    //     context,
-    //     duration: commonDuration,
-    //     alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    //   );
-    // });
   }
 
   void _handleShowAddExtendPage() {
@@ -61,22 +48,25 @@ class _ProfilesViewState extends State<ProfilesView> {
       return;
     }
     _isUpdating = true;
+    final appLocalizations = context.appLocalizations;
+    final profilesAction = ref.read(profilesActionProvider.notifier);
     final List<UpdatingMessage> messages = [];
     final updateProfiles = profiles.map<Future>((profile) async {
       if (profile.type == ProfileType.file) return;
       try {
-        await globalState.container
-            .read(profilesActionProvider.notifier)
-            .updateProfile(profile, showLoading: true);
+        await profilesAction.updateProfile(profile, showLoading: true);
       } catch (e) {
         messages.add(
-          UpdatingMessage(label: profile.realLabel, message: e.toString()),
+          UpdatingMessage(
+            label: profile.realLabel,
+            message: networkErrorMessage(e, appLocalizations) ?? e.toString(),
+          ),
         );
       }
     });
     await Future.wait(updateProfiles);
     if (messages.isNotEmpty) {
-      globalState.showAllUpdatingMessagesDialog(messages);
+      dialogs.showAllUpdatingMessagesDialog(messages);
     }
     _isUpdating = false;
   }
@@ -135,7 +125,7 @@ class _ProfilesViewState extends State<ProfilesView> {
               : LayoutBuilder(
                   builder: (_, constraints) {
                     const horizontalPadding = 16.0;
-                    final columns = utils.getProfilesColumns(
+                    final columns = getProfilesColumns(
                       constraints.maxWidth - horizontalPadding * 2,
                     );
                     return Align(
@@ -180,7 +170,7 @@ class _ProfilesViewState extends State<ProfilesView> {
   }
 }
 
-class ProfileItem extends StatelessWidget {
+class ProfileItem extends ConsumerWidget {
   final Profile profile;
   final int? groupValue;
   final void Function(int? value) onChanged;
@@ -192,9 +182,9 @@ class ProfileItem extends StatelessWidget {
     required this.onChanged,
   });
 
-  Future<void> _handleDeleteProfile(BuildContext context) async {
+  Future<void> _handleDeleteProfile(BuildContext context, WidgetRef ref) async {
     final appLocalizations = context.appLocalizations;
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       title: appLocalizations.tip,
       message: TextSpan(
         text: appLocalizations.deleteTip(appLocalizations.profile),
@@ -203,19 +193,17 @@ class ProfileItem extends StatelessWidget {
     if (res != true) {
       return;
     }
-    await globalState.container
-        .read(profilesActionProvider.notifier)
-        .deleteProfile(profile.id);
+    await ref.read(profilesActionProvider.notifier).deleteProfile(profile.id);
   }
 
   Future<void> _handlePreview(BuildContext context) async {
     BaseNavigator.push<String>(context, PreviewProfileView(profile: profile));
   }
 
-  Future updateProfile() async {
+  Future updateProfile(WidgetRef ref) async {
     if (profile.type == ProfileType.file) return;
     await globalState.loadingRun(() async {
-      await globalState.container
+      await ref
           .read(profilesActionProvider.notifier)
           .updateProfile(profile, showLoading: true);
     }, tag: LoadingTag.profiles);
@@ -284,7 +272,7 @@ class ProfileItem extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     return CommonCard(
       enterActionsOnRight: true,
@@ -334,7 +322,7 @@ class ProfileItem extends StatelessWidget {
                                 icon: Icons.sync_alt_sharp,
                                 label: appLocalizations.sync,
                                 onPressed: () {
-                                  updateProfile();
+                                  updateProfile(ref);
                                 },
                               ),
                             ],
@@ -375,7 +363,7 @@ class ProfileItem extends StatelessWidget {
                               icon: Icons.delete_outlined,
                               label: appLocalizations.delete,
                               onPressed: () {
-                                _handleDeleteProfile(context);
+                                _handleDeleteProfile(context, ref);
                               },
                             ),
                           ],
@@ -452,17 +440,18 @@ class LastUpdateTimeText extends StatelessWidget {
   }
 }
 
-class ReorderableProfilesSheet extends StatefulWidget {
+class ReorderableProfilesSheet extends ConsumerStatefulWidget {
   final List<Profile> profiles;
 
   const ReorderableProfilesSheet({super.key, required this.profiles});
 
   @override
-  State<ReorderableProfilesSheet> createState() =>
+  ConsumerState<ReorderableProfilesSheet> createState() =>
       _ReorderableProfilesSheetState();
 }
 
-class _ReorderableProfilesSheetState extends State<ReorderableProfilesSheet> {
+class _ReorderableProfilesSheetState
+    extends ConsumerState<ReorderableProfilesSheet> {
   late List<Profile> profiles;
 
   @override
@@ -489,7 +478,7 @@ class _ReorderableProfilesSheetState extends State<ReorderableProfilesSheet> {
 
   void _handleSave() {
     Navigator.of(context).pop();
-    globalState.container.read(profilesProvider.notifier).reorder(profiles);
+    ref.read(profilesProvider.notifier).reorder(profiles);
   }
 
   @override

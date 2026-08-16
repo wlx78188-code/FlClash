@@ -30,7 +30,6 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
   }
 
   Future<void> _handleHotKeyAction(HotAction action) async {
-    final ref = globalState.container;
     final commonAction = ref.read(commonActionProvider.notifier);
     final systemAction = ref.read(systemActionProvider.notifier);
     switch (action) {
@@ -76,7 +75,7 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
   Shortcuts _buildCloseShortcuts(Widget child) {
     return Shortcuts(
       shortcuts: {
-        utils.controlSingleActivator(LogicalKeyboardKey.keyW):
+        controlSingleActivator(LogicalKeyboardKey.keyW):
             const CloseWindowIntent(),
         const SingleActivator(LogicalKeyboardKey.escape):
             const EscapeBackIntent(),
@@ -84,9 +83,8 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
       child: Actions(
         actions: {
           CloseWindowIntent: CallbackAction<CloseWindowIntent>(
-            onInvoke: (_) => globalState.container
-                .read(systemActionProvider.notifier)
-                .handleClose(false),
+            onInvoke: (_) =>
+                ref.read(systemActionProvider.notifier).handleClose(false),
           ),
           EscapeBackIntent: CallbackAction<EscapeBackIntent>(
             onInvoke: (_) => globalState.navigatorKey.currentState?.maybePop(),

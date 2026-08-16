@@ -2,6 +2,8 @@ part of '../action.dart';
 
 @Riverpod(keepAlive: true)
 class ProfilesAction extends _$ProfilesAction {
+  CoreController get _core => ref.read(coreHandlerProvider);
+
   @override
   void build() {}
 
@@ -33,6 +35,10 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
+  Future<String> validateConfigWithData(String data) async {
+    return _core.validateConfigWithData(data);
+  }
+
   Future<void> autoUpdateProfiles() async {
     for (final profile in ref.read(profilesProvider)) {
       if (!profile.autoUpdate) continue;
@@ -45,7 +51,7 @@ class ProfilesAction extends _$ProfilesAction {
       try {
         await updateProfile(profile);
       } catch (e) {
-        commonPrint.log(e.toString(), logLevel: LogLevel.warning);
+        commonPrint.log(compactError(e), logLevel: LogLevel.warning);
       }
     }
   }
@@ -143,7 +149,7 @@ class ProfilesAction extends _$ProfilesAction {
     if (isExists) {
       await profileFile.safeDelete(recursive: true);
     }
-    final error = await coreController.clearEffect(profileId);
+    final error = await _core.clearEffect(profileId);
     if (error.isNotEmpty) {
       commonPrint.log(error, logLevel: LogLevel.warning);
     }

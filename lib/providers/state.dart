@@ -1,16 +1,16 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
+import 'package:material_color_utilities/palettes/core_palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
 import 'config.dart';
+import 'core.dart';
 import 'database.dart';
 
 part 'generated/state.g.dart';
@@ -105,9 +105,12 @@ UpdateParams updateParams(Ref ref) {
 ProxyState proxyState(Ref ref) {
   final suspend = ref.watch(suspendProvider);
   final isStart = ref.watch(runTimeProvider.select((state) => state != null));
-  final vm2 = ref.watch(
+  final systemProxySelector = ref.watch(
     networkSettingProvider.select(
-      (state) => VM2(state.systemProxy, state.bypassDomain),
+      (state) => SystemProxySelectorState(
+        systemProxy: state.systemProxy,
+        bypassDomain: state.bypassDomain,
+      ),
     ),
   );
   final mixedPort = ref.watch(
@@ -115,8 +118,8 @@ ProxyState proxyState(Ref ref) {
   );
   return ProxyState(
     isStart: suspend ? false : isStart,
-    systemProxy: vm2.a,
-    bassDomain: vm2.b,
+    systemProxy: systemProxySelector.systemProxy,
+    bassDomain: systemProxySelector.bypassDomain,
     port: mixedPort,
   );
 }
@@ -127,32 +130,38 @@ TrayState trayState(Ref ref) {
   final systemProxy = ref.watch(
     networkSettingProvider.select((state) => state.systemProxy),
   );
-  final clashConfigVm3 = ref.watch(
+  final clashConfig = ref.watch(
     patchClashConfigProvider.select(
-      (state) => VM3(state.mode, state.mixedPort, state.tun.enable),
+      (state) => (
+        mode: state.mode,
+        mixedPort: state.mixedPort,
+        tunEnable: state.tun.enable,
+      ),
     ),
   );
-  final appSettingVm3 = ref.watch(
+  final appSetting = ref.watch(
     appSettingProvider.select(
-      (state) => VM3(state.autoLaunch, state.locale, state.showTrayTitle),
+      (state) => (
+        autoLaunch: state.autoLaunch,
+        locale: state.locale,
+        showTrayTitle: state.showTrayTitle,
+      ),
     ),
   );
   final groups = ref.watch(currentGroupsStateProvider).value;
-  final brightness = ref.watch(systemBrightnessProvider);
   final selectedMap = ref.watch(selectedMapProvider);
 
   return TrayState(
-    mode: clashConfigVm3.a,
-    port: clashConfigVm3.b,
-    autoLaunch: appSettingVm3.a,
+    mode: clashConfig.mode,
+    port: clashConfig.mixedPort,
+    autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,
-    tunEnable: clashConfigVm3.c,
+    tunEnable: clashConfig.tunEnable,
     isStart: isStart,
-    locale: appSettingVm3.b,
-    brightness: brightness,
+    locale: appSetting.locale,
     groups: groups,
     selectedMap: selectedMap,
-    showTrayTitle: appSettingVm3.c,
+    showTrayTitle: appSetting.showTrayTitle,
   );
 }
 
@@ -284,12 +293,12 @@ bool isStart(Ref ref) {
 }
 
 @riverpod
-VM2<List<String>, String?> proxiesTabControllerState(Ref ref) {
+ProxiesTabControllerState proxiesTabControllerState(Ref ref) {
   return ref.watch(
     proxiesTabStateProvider.select(
-      (state) => VM2(
-        state.groups.map((group) => group.name).toList(),
-        state.currentGroupName,
+      (state) => ProxiesTabControllerState(
+        groupNames: state.groups.map((group) => group.name).toList(),
+        currentGroupName: state.currentGroupName,
       ),
     ),
   );
@@ -342,7 +351,7 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
   final navigationItems = ref
       .watch(
         navigationItemsStateProvider.select((state) {
-          return VM(
+          return SelectValue(
             state.value.where((element) {
               final isMore = element.modes.contains(NavigationItemMode.more);
               final isDesktop = element.modes.contains(
@@ -357,7 +366,7 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
           );
         }),
       )
-      .a;
+      .value;
 
   return MoreToolsSelectorState(navigationItems: navigationItems);
 }
@@ -475,7 +484,7 @@ String proxyDesc(Ref ref, Proxy proxy) {
 }
 
 @riverpod
-VM3<bool, int, bool> checkIp(Ref ref) {
+({bool isInit, int checkIpNum, bool containsDetection}) checkIp(Ref ref) {
   final isInit = ref.watch(initProvider);
   final checkIpNum = ref.watch(checkIpNumProvider);
   final containsDetection = ref.watch(
@@ -484,7 +493,25 @@ VM3<bool, int, bool> checkIp(Ref ref) {
           state.dashboardWidgets.contains(DashboardWidget.networkDetection),
     ),
   );
-  return VM3(isInit, checkIpNum, containsDetection);
+  return (
+    isInit: isInit,
+    checkIpNum: checkIpNum,
+    containsDetection: containsDetection,
+  );
+}
+
+@Riverpod(keepAlive: true)
+class DynamicColor extends _$DynamicColor {
+  @override
+  // ignore: deprecated_member_use
+  ({CorePalette? corePalette, Color accentColor}) build() {
+    return (corePalette: null, accentColor: const Color(defaultPrimaryColor));
+  }
+
+  // ignore: deprecated_member_use
+  void seed({CorePalette? corePalette, required Color accentColor}) {
+    state = (corePalette: corePalette, accentColor: accentColor);
+  }
 }
 
 @riverpod
@@ -494,29 +521,31 @@ ColorScheme genColorScheme(
   Color? color,
   bool ignoreConfig = false,
 }) {
-  final vm2 = ref.watch(
+  final themeSetting = ref.watch(
     themeSettingProvider.select(
-      (state) => VM2(state.primaryColor, state.schemeVariant),
+      (state) => (
+        primaryColor: state.primaryColor,
+        schemeVariant: state.schemeVariant,
+      ),
     ),
   );
-  if (color == null && (ignoreConfig == true || vm2.a == null)) {
-    // if (globalState.corePalette != null) {
-    //   return globalState.corePalette!.toColorScheme(brightness: brightness);
-    // }
+  final dynamicColor = ref.watch(dynamicColorProvider);
+  if (color == null &&
+      (ignoreConfig == true || themeSetting.primaryColor == null)) {
     return ColorScheme.fromSeed(
       seedColor:
-          globalState.corePalette
+          dynamicColor.corePalette
               ?.toColorScheme(brightness: brightness)
               .primary ??
-          globalState.accentColor,
+          dynamicColor.accentColor,
       brightness: brightness,
-      dynamicSchemeVariant: vm2.b,
+      dynamicSchemeVariant: themeSetting.schemeVariant,
     );
   }
   return ColorScheme.fromSeed(
-    seedColor: color ?? Color(vm2.a!),
+    seedColor: color ?? Color(themeSetting.primaryColor!),
     brightness: brightness,
-    dynamicSchemeVariant: vm2.b,
+    dynamicSchemeVariant: themeSetting.schemeVariant,
   );
 }
 
@@ -534,22 +563,27 @@ Brightness currentBrightness(Ref ref) {
 }
 
 @riverpod
-VM2<bool, bool> autoSetSystemDnsState(Ref ref) {
+bool shouldPatchSystemDns(Ref ref) {
+  final autoSetSystemDns = ref.watch(
+    networkSettingProvider.select((state) => state.autoSetSystemDns),
+  );
+  if (!autoSetSystemDns) {
+    return false;
+  }
   final isStart = ref.watch(runTimeProvider.select((state) => state != null));
   final tunEnable = ref.watch(
     patchClashConfigProvider.select((state) => state.tun.enable),
   );
   final authorizationState = ref.watch(authorizedTunEnableProvider);
-  final autoSetSystemDns = ref.watch(
-    networkSettingProvider.select((state) => state.autoSetSystemDns),
-  );
-  final effectiveTunEnable =
-      tunEnable && authorizationState == TunAuthorizationState.authorized;
-  return VM2(isStart ? effectiveTunEnable : false, autoSetSystemDns);
+  return isStart &&
+      tunEnable &&
+      authorizationState == TunAuthorizationState.authorized;
 }
 
 @riverpod
-VM3<bool, int, ProxiesSortType> needUpdateGroups(Ref ref) {
+({bool isProxies, int sortNum, ProxiesSortType sortType}) needUpdateGroups(
+  Ref ref,
+) {
   final isProxies = ref.watch(
     currentPageLabelProvider.select((state) => state == PageLabel.proxies),
   );
@@ -557,39 +591,45 @@ VM3<bool, int, ProxiesSortType> needUpdateGroups(Ref ref) {
   final sortType = ref.watch(
     proxiesStyleSettingProvider.select((state) => state.sortType),
   );
-  return VM3(isProxies, sortNum, sortType);
+  return (isProxies: isProxies, sortNum: sortNum, sortType: sortType);
 }
 
 @riverpod
 SharedState sharedState(Ref ref) {
   ref.watch((appSettingProvider).select((state) => state.locale));
-  final currentProfileVM2 = ref.watch(
+  final currentProfile = ref.watch(
     currentProfileProvider.select(
-      (state) => VM2(state?.label ?? '', state?.selectedMap ?? {}),
+      (state) => CurrentProfileSelectorState(
+        label: state?.label ?? '',
+        selectedMap: state?.selectedMap ?? {},
+      ),
     ),
   );
-  final appSettingVM3 = ref.watch(
+  final appSetting = ref.watch(
     appSettingProvider.select(
-      (state) =>
-          VM3(state.onlyStatisticsProxy, state.crashlytics, state.testUrl),
+      (state) => (
+        onlyStatisticsProxy: state.onlyStatisticsProxy,
+        crashlytics: state.crashlytics,
+        testUrl: state.testUrl,
+      ),
     ),
   );
   final bypassDomain = ref.watch(
     networkSettingProvider.select((state) => state.bypassDomain),
   );
-  final clashConfigVM2 = ref.watch(
+  final clashConfig = ref.watch(
     patchClashConfigProvider.select(
-      (state) => VM2(state.tun.stack.name, state.mixedPort),
+      (state) => (stack: state.tun.stack.name, mixedPort: state.mixedPort),
     ),
   );
   final vpnSetting = ref.watch(vpnSettingProvider);
-  final currentProfileName = currentProfileVM2.a;
-  final selectedMap = currentProfileVM2.b;
-  final onlyStatisticsProxy = appSettingVM3.a;
-  final crashlytics = appSettingVM3.b;
-  final testUrl = appSettingVM3.c;
-  final stack = clashConfigVM2.a;
-  final port = clashConfigVM2.b;
+  final currentProfileName = currentProfile.label;
+  final selectedMap = currentProfile.selectedMap;
+  final onlyStatisticsProxy = appSetting.onlyStatisticsProxy;
+  final crashlytics = appSetting.crashlytics;
+  final testUrl = appSetting.testUrl;
+  final stack = clashConfig.stack;
+  final port = clashConfig.mixedPort;
   return SharedState(
     currentProfileName: currentProfileName,
     onlyStatisticsProxy: onlyStatisticsProxy,
@@ -642,7 +682,7 @@ OverwriteType overwriteType(Ref ref, int? profileId) {
 
 @riverpod
 Future<ClashConfig> clashConfig(Ref ref, int profileId) async {
-  final configMap = await coreController.getConfig(profileId);
+  final configMap = await ref.read(coreHandlerProvider).getConfig(profileId);
   final clashConfig = ClashConfig.fromJson(configMap);
   final Map<String, String> proxyTypeMap = {};
   for (final proxy in clashConfig.proxies) {
@@ -656,26 +696,26 @@ Future<ClashConfig> clashConfig(Ref ref, int profileId) async {
 
 @riverpod
 CustomOverwriteDate customOverwriteDate(Ref ref, int profileId) {
-  final vm3 = ref.watch(
+  final overwrite = ref.watch(
     clashConfigProvider(profileId).select((state) {
-      return VM3(
-        state.value?.proxies ?? [],
-        state.value?.subRules ?? [],
-        state.value?.proxyProviders ?? [],
+      return CustomOverwriteSelectorState(
+        proxies: state.value?.proxies ?? [],
+        subRules: state.value?.subRules ?? [],
+        proxyProviders: state.value?.proxyProviders ?? [],
       );
     }),
   );
-  final proxies = vm3.a;
-  final subRules = vm3.b.toSet();
-  final proxyProviders = vm3.c.toSet();
+  final proxies = overwrite.proxies;
+  final subRules = overwrite.subRules.toSet();
+  final proxyProviders = overwrite.proxyProviders.toSet();
   final proxyGroups =
       ref
           .watch(
             proxyGroupsProvider(profileId).select((state) {
-              return VM(state.value);
+              return SelectValue(state.value);
             }),
           )
-          .a ??
+          .value ??
       [];
   final ruleTargets = {
     ...RuleTarget.baseTargets,
@@ -806,7 +846,7 @@ class ProxyGroupProvider extends _$ProxyGroupProvider
     with AutoDisposeNotifierMixin {
   @override
   ProxyGroup build() {
-    throw 'Initialization proxyGroupProvider error';
+    throw StateError('proxyGroupProvider must be overridden before it is read');
   }
 }
 
@@ -814,7 +854,7 @@ class ProxyGroupProvider extends _$ProxyGroupProvider
 class RuleProvider extends _$RuleProvider with AutoDisposeNotifierMixin {
   @override
   Rule build() {
-    return throw 'Initialization RuleProvider error';
+    throw StateError('ruleProvider must be overridden before it is read');
   }
 }
 

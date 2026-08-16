@@ -1,8 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/database/database.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +13,7 @@ class CustomContent extends ConsumerWidget {
   const CustomContent({super.key});
 
   void _handleUseDefault(WidgetRef ref, int profileId) async {
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       message: TextSpan(text: currentAppLocalizations.confirmOverwriteTip),
     );
     if (res != true) {
@@ -47,17 +45,17 @@ class CustomContent extends ConsumerWidget {
     final proxyGroupNum =
         ref.watch(proxyGroupsCountProvider(profileId)).value ?? -1;
     final ruleNum = ref.watch(customRulesCountProvider(profileId)).value ?? -1;
-    final vm2 = ref.watch(
+    final defaults = ref.watch(
       clashConfigProvider(profileId).select((state) {
         final clashConfig = state.value;
-        return VM2(
-          clashConfig?.proxyGroups.isNotEmpty ?? false,
-          clashConfig?.rules.isEmpty ?? false,
+        return (
+          hasGroups: clashConfig?.proxyGroups.isNotEmpty ?? false,
+          hasRules: clashConfig?.rules.isEmpty ?? false,
         );
       }),
     );
-    final hasDefaultGroups = vm2.a;
-    final hasDefaultRules = vm2.b;
+    final hasDefaultGroups = defaults.hasGroups;
+    final hasDefaultRules = defaults.hasRules;
     return SliverMainAxisGroup(
       slivers: [
         const SliverToBoxAdapter(child: SizedBox(height: 24)),

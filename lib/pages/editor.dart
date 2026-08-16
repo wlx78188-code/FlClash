@@ -145,7 +145,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   Future<void> _handleImportFormUrl() async {
     final appLocalizations = context.appLocalizations;
-    final url = await globalState.showCommonDialog(
+    final url = await dialogs.showCommonDialog(
       child: InputDialog(
         title: appLocalizations.import,
         value: '',
@@ -165,8 +165,19 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     if (url == null) {
       return;
     }
-    final res = await request.getTextResponseForUrl(url);
-    _controller.text = res.data ?? '';
+    try {
+      final res = await request.getTextResponseForUrl(url);
+      _controller.text = res.data ?? '';
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      final appLocalizations = context.appLocalizations;
+      context.showSnackBar(
+        networkErrorMessage(e, appLocalizations) ??
+            appLocalizations.unknownNetworkError,
+      );
+    }
   }
 
   @override
@@ -645,43 +656,5 @@ class ContextMenuControllerImpl implements SelectionToolbarController {
       ),
     );
     Overlay.of(context).insert(_overlayEntry!);
-  }
-}
-
-class _ImportOptionsDialog extends StatefulWidget {
-  const _ImportOptionsDialog();
-
-  @override
-  State<_ImportOptionsDialog> createState() => _ImportOptionsDialogState();
-}
-
-class _ImportOptionsDialogState extends State<_ImportOptionsDialog> {
-  void _handleOnTab(ImportOption value) {
-    Navigator.of(context).pop(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    return CommonDialog(
-      title: appLocalizations.import,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-      child: Wrap(
-        children: [
-          ListItem(
-            onTap: () {
-              _handleOnTab(ImportOption.url);
-            },
-            title: Text(appLocalizations.importUrl),
-          ),
-          ListItem(
-            onTap: () {
-              _handleOnTab(ImportOption.file);
-            },
-            title: Text(appLocalizations.importFile),
-          ),
-        ],
-      ),
-    );
   }
 }

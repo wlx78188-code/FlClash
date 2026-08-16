@@ -51,7 +51,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
   }
 
   Future<void> _showAddWebDAV(DAVProps? dav) async {
-    await globalState.showCommonDialog<String>(
+    await dialogs.showCommonDialog<String>(
       child: WebDAVFormDialog(dav: dav?.copyWith()),
     );
   }
@@ -64,9 +64,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
         if (client == null) {
           return false;
         }
-        final path = await globalState.container
-            .read(backupActionProvider.notifier)
-            .backup();
+        final path = await ref.read(backupActionProvider.notifier).backup();
         if (path.isEmpty) {
           return false;
         }
@@ -76,7 +74,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
       title: appLocalizations.backup,
     );
     if (res != true) return;
-    globalState.showMessage(
+    dialogs.showMessage(
       title: appLocalizations.backup,
       message: TextSpan(text: appLocalizations.backupSuccess),
     );
@@ -91,23 +89,21 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
           return false;
         }
         await client.restore();
-        await globalState.container
-            .read(backupActionProvider.notifier)
-            .restore(option);
+        await ref.read(backupActionProvider.notifier).restore(option);
         return true;
       },
       tag: LoadingTag.backup_restore,
       title: appLocalizations.restore,
     );
     if (res != true) return;
-    globalState.showMessage(
+    dialogs.showMessage(
       title: appLocalizations.restore,
       message: TextSpan(text: appLocalizations.restoreSuccess),
     );
   }
 
   Future<void> _handleRestoreOnWebDAV() async {
-    final restoreOption = await globalState.showCommonDialog<RestoreOption>(
+    final restoreOption = await dialogs.showCommonDialog<RestoreOption>(
       child: const RestoreOptionsDialog(),
     );
     if (restoreOption == null || !context.mounted) return;
@@ -118,16 +114,11 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     final appLocalizations = context.appLocalizations;
     final res = await globalState.loadingRun<bool>(
       () async {
-        final path = await globalState.container
-            .read(backupActionProvider.notifier)
-            .backup();
+        final path = await ref.read(backupActionProvider.notifier).backup();
         if (path.isEmpty) {
           return false;
         }
-        final value = await picker.saveFileWithPath(
-          utils.getBackupFileName(),
-          path,
-        );
+        final value = await picker.saveFileWithPath(getBackupFileName(), path);
         if (value == null) return false;
         return true;
       },
@@ -135,7 +126,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
       tag: LoadingTag.backup_restore,
     );
     if (res != true) return;
-    globalState.showMessage(
+    dialogs.showMessage(
       title: appLocalizations.backup,
       message: TextSpan(text: appLocalizations.backupSuccess),
     );
@@ -149,23 +140,21 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     await File(path).safeCopy(await appPath.backupFilePath);
     final res = await globalState.loadingRun<bool>(
       () async {
-        await globalState.container
-            .read(backupActionProvider.notifier)
-            .restore(option);
+        await ref.read(backupActionProvider.notifier).restore(option);
         return true;
       },
       tag: LoadingTag.backup_restore,
       title: appLocalizations.restore,
     );
     if (res != true) return;
-    globalState.showMessage(
+    dialogs.showMessage(
       title: appLocalizations.restore,
       message: TextSpan(text: appLocalizations.restoreSuccess),
     );
   }
 
   Future<void> _handleRestoreOnLocal() async {
-    final option = await globalState.showCommonDialog<RestoreOption>(
+    final option = await dialogs.showCommonDialog<RestoreOption>(
       child: const RestoreOptionsDialog(),
     );
     if (option == null || !mounted) return;
@@ -185,7 +174,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     final restoreStrategy = ref.read(
       appSettingProvider.select((state) => state.restoreStrategy),
     );
-    final res = await globalState.showCommonDialog(
+    final res = await dialogs.showCommonDialog(
       child: OptionsDialog<RestoreStrategy>(
         title: currentAppLocalizations.restoreStrategy,
         options: RestoreStrategy.values,

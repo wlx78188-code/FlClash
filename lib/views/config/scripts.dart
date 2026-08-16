@@ -6,7 +6,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,11 +18,11 @@ class ScriptsView extends ConsumerStatefulWidget {
 }
 
 class _ScriptsViewState extends ConsumerState<ScriptsView> {
-  final _key = utils.id;
+  final _key = uniqueId;
 
   Future<void> _handleDelScript(int id) async {
     final appLocalizations = context.appLocalizations;
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       message: TextSpan(
         text: appLocalizations.deleteTip(appLocalizations.script),
       ),
@@ -92,7 +91,7 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
         (script?.copyWith(label: title) ?? Script.create(label: title));
     newScript = await newScript.save(content);
     if (newScript.label.isEmpty) {
-      final res = await globalState.showCommonDialog<String>(
+      final res = await dialogs.showCommonDialog<String>(
         child: InputDialog(
           title: appLocalizations.save,
           value: '',
@@ -122,7 +121,7 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
           .read(scriptsProvider.notifier)
           .isExits(newScript.label);
       if (isExits) {
-        globalState.showMessage(
+        dialogs.showMessage(
           message: TextSpan(
             text: appLocalizations.existsTip(appLocalizations.name),
           ),
@@ -147,7 +146,7 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
     if (content == raw) {
       return true;
     }
-    final res = await globalState.showMessage(
+    final res = await dialogs.showMessage(
       message: TextSpan(text: appLocalizations.saveChanges),
     );
     if (res == true && mounted) {
